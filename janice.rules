@@ -1,8 +1,0 @@
-\pagestyle{plain}
-
-\onecolumn
-
-\linespread{2}
-
-\setlength{\footskip}{.5in}
-\setlength{\parskip}{2\baselineskip}
