@@ -1,0 +1,103 @@
+# -*- makefile -*-
+
+
+#
+# This makefile is designed to be included by a makefile that
+# builds a latex paper.
+#
+# That makefile must define NAME (the base filename for the paper).
+#
+
+
+DEPS = $(wildcard *.ltx *.eps *.sty)
+
+SRC  = $(NAME).ltx 
+FIGS = 
+EPSS = 
+
+ALL   = ${SRC} Makefile to_do ${FIGS} 
+LATEX = latex
+
+ps : $(NAME).ps
+
+
+pdf: $(NAME).ps
+	ps2pdf $(NAME).ps
+
+#	dvipdf $(NAME).dvi
+#	pdflatex $(SRC)
+
+$(NAME).ltx : 
+	ln -s $(NAME).tex $(NAME).ltx
+
+janice : janice.rules
+	rm janice.sty $(NAME).uptodate; ln -sf janice.rules janice.sty; make; rm janice.sty; touch janice.sty
+
+janice.sty :
+	touch janice.sty
+
+usenix :
+	rm janice.sty; touch janice.sty; make
+
+fast:	$(NAME).dvi
+
+
+fastps : $(NAME).dvi
+	dvips -o $(NAME).ps $(NAME).dvi
+
+
+$(NAME).ps : itright ${EPSS}
+	dvips -Pamz -Pcmz -o $(NAME).ps $(NAME).dvi
+#bad command -Ppdf make fi british pound.
+
+itright :
+	make $(NAME).dvi; make $(NAME).dvi; make $(NAME).dvi; make $(NAME).dvi
+
+
+$(NAME).dvi : ${SRC} $(NAME).uptodate ${EPSS} $(NAME).bbl ${EPSS}
+	${LATEX} $(NAME).ltx < /dev/null
+	@if egrep 'LaTeX Warning: Label\(s\) may have changed\. Rerun to get cross-references right' $(NAME).log > /dev/null ; then sleep 1 ; touch $(NAME).uptodate ; fi
+	@if egrep 'LaTeX Warning: Citation .* undefined' $(NAME).log > /dev/null ; then sleep 1 ; touch $(NAME).cites.uptodate ; fi
+
+
+
+alltex.tgz : *.ltx
+	tar -czf alltex.tgz Makefile to_do *.ltx
+
+
+tar: $(NAME)-all.tgz
+
+
+$(NAME)-all.tgz :  ${ALL}
+	gtar -cvzf $(NAME)-all.tgz ${ALL}
+
+
+# This does not seem to work
+#$(NAME).bbl : $(NAME).bib $(NAME).cites.uptodate
+#	touch $(NAME).aux ; bibtex $(NAME)
+
+$(NAME).blg : $(NAME).bib $(NAME).cites.uptodate
+	${LATEX} $(SRC); bibtex $(NAME)
+
+$(NAME).bbl : $(NAME).blg $(NAME).cites.uptodate
+	${LATEX} $(SRC); bibtex $(NAME)
+
+
+clean: always
+	/bin/rm *.aux *.bbl *.blg *.dvi *.log *.uptodate
+
+
+always:
+
+
+
+$(NAME).uptodate :
+	touch $(NAME).uptodate
+
+
+$(NAME).cites.uptodate :
+	touch $(NAME).cites.uptodate
+
+
+
+$(NAME).dvi : $(DEPS)
