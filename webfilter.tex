@@ -68,6 +68,46 @@ everyone who modifies the web be a security expert.  Rather than
 relying on each person who makes a change to a website to correctly
 update security settings, we propose that 
 
+It has faced a number of challenges, but it has time and again
+demonstrated the determination and ability to prevail.  It has adapted
+to support numerous ways of searching and accessing information,
+presenting digital media, and supporting electronic commerce.  This is
+due in no small part to a great many programmers world wide who every
+day are hard at work devising ways to do the unimaginable using only a
+relatively simple interface: the web browser.
+
+Although the web has brought about some remarkably good things, one of
+the negative things that haunts its existence is its propensity for
+insecurity.  In truth, this is to be expected.  The web is made up of
+\edit{how many? billions and billions served?} web pages.  Behind
+every page is an author, a human.  Not everyone who wishes to publish
+a website can be expected to be a security expert.  Further more, not
+everyone who writes a CGI script can be expected to be a security
+expert.  Every day, millions of people modify their websites, and
+every day they make mistakes.  Sometimes these mistakes expose
+information intended to be private.  Other times these mistakes allow
+attackers to gain unauthorized access to servers.  Many of these
+attacks are completely preventable.  We propose a system that
+automatically detects these cases and prevents them.
+
+
+In many cases, if users interact with a website in normal ways using a
+normal web browser, then that site may be completely safe from
+attack.  However, that same site may be vulnerable to attacks by means
+of changing URLs or CGI parameters.  By filtering incoming requests,
+and only allowing those requests that could conceivably have come from
+an honest user interacting with the site through a normal web browser,
+we can eliminate a number of potential attacks.  Effectively, any
+behavior restrictions that are currently only enforceable by the
+client can be made enforceable by an intelligent proxy at the server
+side.
+
+Below we examine the types of web sites to which this concept applies.
+We address the theoretical basis for implementing such a proxy and the
+practical considerations in doing so.  We discuss some related
+research and also further work to be done in this area.
+
+
 \section{Harnessing Author Intent}
 
 \subsection{Initial Implementation and Results}
