@@ -76,10 +76,10 @@ $(NAME)-all.tgz :  ${ALL}
 #$(NAME).bbl : $(NAME).bib $(NAME).cites.uptodate
 #	touch $(NAME).aux ; bibtex $(NAME)
 
-$(NAME).blg : $(NAME).bib $(NAME).cites.uptodate
+$(NAME).aux : $(NAME).bib $(NAME).cites.uptodate
 	${LATEX} $(SRC); bibtex $(NAME)
 
-$(NAME).bbl : $(NAME).blg $(NAME).cites.uptodate
+$(NAME).bbl : $(NAME).bib $(NAME).cites.uptodate $(NAME).aux
 	${LATEX} $(SRC); bibtex $(NAME)
 
 

@@ -15,14 +15,15 @@
 \newcommand{\tableCaption}{\emph}
 \newcommand{\figureCaption}{\emph}
 
-
+\date{}
 \title{Webfiltering}
 
-\author{Matthew Schnaider, Kevin Eustice, Nam Nguyen, and Peter Reiher\\ \{matt, kfe, songuku,
-reiher\}@cs.ucla.edu}
+\author{Matthew Schnaider, Kevin Eustice, Nam Nguyen, and Peter Reiher
+%\\ \{matt, kfe, songuku, reiher\}@cs.ucla.edu\\UCLA Laboratory for Advanced Systems Research
+}
 
 
-\date{}
+%\date{}
 
 \begin{document}
 
@@ -47,6 +48,8 @@ compromises.  }}
 
 \section{Introduction}
 \label{introduction}
+
+\edit{Set the scene.  Web is insecure.  Web uses explicit security mechanisms, permissions.  The makers and builders (authors, programmers, people who move stuff) of the web don't know explicit security.  They do contribute information to implicit security.  Touch very briefly on related work.  How can we do better?}
 
 The current techniques for securing the World Wide Web are
 fundamentally flawed.  
@@ -207,6 +210,11 @@ research and also further work to be done in this area.
 
 
 \section{Harnessing Author Intent}
+\edit{We have this great idea about inferring author intent.  We're
+goint to put forth a couple of ways to do so.  Ultimately, we want to
+make use of everything we can.  Two examples, among others: static
+link graph, forms.  Be non-destructive, good-faith.  No false
+positives.  Explain our goals.  }
 
 Our proposed techniques are founded upon basic assumptions about how
 users interact with the web.  Our first assumption has to do with how
@@ -249,6 +257,10 @@ series of transitions.
 
 
 \subsection{Initial Implementation and Results}
+
+\edit{Get down to brass tacks.  Discuss if this is possible,
+practical.  Present our algorithms, implementations.  Discuss our
+preliminary analysis and results.  }
 
  We have implemented a prototype to study the nature of dual
  specification web security. The initial prototype addresses analyzing
@@ -346,6 +358,32 @@ administrative pages, e.g., /phpmyadmin/main.php,
 vulnerabilities, e.g., /MSOffice/cltreq.asp, /\_vti\_bin/owssvr.dll.
 
 \section{Broader Applications}
+
+\edit{This will be our concluding section.  Explain how this barely
+scratches the surface.  Discuss Javascript, maybe other active
+content.  Maybe other domains.  Come up with some other conclusion.}
+
+A significant portion of the dynamically generated pages often use
+Javascript to enhance the illusion of server interactivity on the web.
+In such instances, Javascript may be used to validate parameters
+before submission or dynamically rewrite client side forms as the user
+enters each field.  If we can determine what validation steps should
+have been completed by Javascript executing on the client side, then
+we can ensure that this has properly and faithfully taken place before
+allowing submissions to reach the server.  Although determining the
+valid execution of Javascript on the client side is impractical in the
+general case, we believe that a combination of simplifying assumptions
+and heuristics can allow us to determine if a client request is the
+result of an honest execution of client side code.
+
+The techniques we have offered about can eliminate a portion of the
+possible attacks on the web.  They can automatically validate
+acceptable web behavior while consistently rejecting bad behavior.
+These techniques can be efficiently implemented in a standalone proxy
+or in a tightly coupled webserver module.  Depending upon the
+implementation, such systems could be made virtually transparent to
+web programmers and authors.  They can also be made simple for system
+administrators to configure and manage.
 
 
 \section{Techniques}
@@ -517,31 +555,9 @@ determine if each web request could possibly be the product of an
 honest client, then we can ensure that we never block a valid
 request.  Thus, our system can claim to have no false positives.  
 
-\section{Broader Application}
 
-A significant portion of the dynamically generated pages often use
-Javascript to enhance the illusion of server interactivity on the web.
-In such instances, Javascript may be used to validate parameters
-before submission or dynamically rewrite client side forms as the user
-enters each field.  If we can determine what validation steps should
-have been completed by Javascript executing on the client side, then
-we can ensure that this has properly and faithfully taken place before
-allowing submissions to reach the server.  Although determining the
-valid execution of Javascript on the client side is impractical in the
-general case, we believe that a combination of simplifying assumptions
-and heuristics can allow us to determine if a client request is the
-result of an honest execution of client side code.
 
-The techniques we have offered about can eliminate a portion of the
-possible attacks on the web.  They can automatically validate
-acceptable web behavior while consistently rejecting bad behavior.
-These techniques can be efficiently implemented in a standalone proxy
-or in a tightly coupled webserver module.  Depending upon the
-implementation, such systems could be made virtually transparent to
-web programmers and authors.  They can also be made simple for system
-administrators to configure and manage.
-
-\nocite{*}
+%\nocite{*}
 \bibliographystyle{plain}
 \bibliography{webfilter}
 
