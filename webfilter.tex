@@ -189,20 +189,10 @@ ones.
 %link graph, forms.  Be non-destructive, good-faith.  No false
 %positives.  Explain our goals.  }
 
-When users interact with a website in normal ways using a normal web
-browser, that site may be completely safe from attack.  However, that
-same site may be vulnerable to attacks by means of changing URLs or
-CGI parameters.  By filtering incoming requests and only allowing
-those requests that could conceivably have come from an honest user
-interacting with the site through a normal web browser, we can
-eliminate a number of potential attacks.  Effectively, any behavior
-restrictions that are currently only enforceable by the client can be
-enforced by an intelligent proxy at the server side.
-
 There are two ways that security policies are specified on the web.
 One is the explicit settings of the web server, the permissions of
 files in the filesystem, the control logic of CGI scripts, etc.  The
-other specific is more subtle.  When content authors post pages on
+other specification is more subtle.  When content authors post pages on
 their website, they may assume that these pages are only discoverable
 if they are linked to from other pages on their site.  When CGI script
 programmers write code to handle form input, they may make assumptions
@@ -215,14 +205,26 @@ permissions, the server will serve it, even though it is not yet
 linked from anywhere on the website.  There is also nothing stopping
 an attacker from sending ``{\tt foo'; DROP TABLE bar; -{}-}'' as the
 value for a drop-down menu of city names.  Detecting and enforcing
-these assumptions could be greatly beneficial.  In this vein, we have
-isolated some classes of attacks that can be automatically detected
-and prevented using this method.  Below, we discuss some techniques to
-do so.
+these assumptions made by site builder could prevent these kinds of
+attacks.  
 
-\edit{techniques $\rightarrow$ methodology}
+%FIX FLOW
+When users interact with a website in normal ways using a normal web
+browser, they may unknowingly be adhering to the assumptions made by
+the site builders.  However, that same site may be vulnerable to
+attacks by means of changing URLs or CGI parameters.  By filtering
+incoming requests and only allowing those requests that could
+conceivably have come from an honest user interacting with the site
+through a normal web browser, we can eliminate a number of potential
+attacks.  Effectively, any behavior restrictions that are currently
+only enforceable by the client can be enforced by an intelligent proxy
+at the server side.  In this vein, we have isolated some classes of
+attacks that can be automatically detected and prevented using this
+method.  Below, we discuss some techniques to do so.
 
-Our proposed techniques are founded upon basic assumptions about how
+%\edit{techniques $\rightarrow$ methodology}
+
+Our proposed methodology is founded upon basic assumptions about how
 users interact with the web.  Our first assumption has to do with how
 users access statically addressable content.  Generally, users reach
 pages by following links.  It is rare that a user types in a
@@ -252,70 +254,58 @@ We simply need to construct a reachability graph that encodes the link
 structure of the local web tree. Authors create links to local content
 to allow that content to be easily accessed.  In effect, the link
 structure reveals the author's assumptions of what content should be
-accessible to users and what should not. Additionally, this structure
-also presents the intended order of access.  A given page is can be
-said to be reachable if it is linked to by another reachable page.
-\edit{base case!} This recursive definition can be applied locally through filesystem
-analysis or remotely via requests to the web server itself. The result
-of such an algorithm is a directed graph indicating all pages that are
-accessible from a set of valid entry points given some legitimate
-series of transitions.
+accessible to users and what should not. A given page is considered
+reachable if it is linked to by another reachable page.  The root of
+the website and any other special entry points specified by the site
+administrator are always considered reachable.  This recursive
+definition can be applied locally through filesystem analysis or
+remotely via requests to the web server itself. The result of such an
+algorithm is a directed graph indicating all pages that are accessible
+from a set of valid entry points given some legitimate series of
+transitions.
 
 
-\subsection{Case Analysis}
-\label{caseAnalysis}
+%\subsection{Case Analysis}
+%\label{caseAnalysis}
 
-There are a number of different cases which we will now consider.  The
-first is the purely static case.  In this case, all content is static
-content.  The contents of each static page is stored in the filesystem
-and is persistent unless it is explicitly altered.  These static pages
-contain links only to other static pages.  In such a situation, we
-propose that server only allow access to pages that are reachable
-through a series of links from one or more explicitly authorized entry
-points.  Thus, if a user places a document in the web tree such that
-it would otherwise be served, under our system it would only be served
-if there is also a link to that page from some other reachable page.
-This protects users from inadvertently exposing information that they
-believe is otherwise unreachable.
+%The second case is the static to dynamic case.  In this case, a
+%website may contain static pages that encode URLs that reference
+%dynamic pages.  One example of this is a \edit{come up with some good
+%example here}.  In theory, the dynamic page is only intended to be
+%invoked using the fixed set of parameters that occur in static
+%references to it within the website.  By restricting invocations of
+%that script to ones that appears elsewhere on the site, we can prevent
+%attacks like the example above, which rely on crafting a URL to
+%contain a malicious parameter.  The site designer clearly never
+%intended for users to be able to set this parameter, and by
+%determining the set of invocations sanctioned by the site designer, we
+%can block all requests that choose values for this parameter that do
+%not come from the acceptable range.
 
-The second case  is the   static to  dynamic case.   In  this case,  a
-website  may  contain  static  pages that  encode  URLs that reference
-dynamic pages.  One example of this is a  \edit{come up with some good
-example  here}.  In  theory, the dynamic  page is  only intended to be
-invoked using  the  fixed  set of  parameters   that occur  in  static
-references to it  within the website.   By  restricting invocations of
-that script to ones that appears elsewhere on the site, we can prevent
-attacks like the  example  above, which   rely on  crafting a   URL to
-contain a  malicious  parameter.    The site  designer   clearly never
-intended for users   to  be  able  to  set  this parameter,   and   by
-determining the set of invocations sanctioned by the site designer, we
-can block  all requests that choose  values for this parameter that do
-not come from the acceptable range.
+%The third case is the dynamic to static case.  In this case, a website
+%may provide links to static pages only upon traversal of some dynamic
+%pages.  Thus, there are some URLs that are not reachable by purely
+%static traversals of the site, but after performing some CGI
+%interactions, these URLs might be revealed to a client.  In this case,
+%we should limit access to these URLs to clients that have recently
+%completed the CGI scripts that provide them.  By observing client
+%interaction with the site, we can see when and to whom these URLs are
+%revealed.  We can then selectively allow access to client who have
+%been exposed to these URLs within an appropriate time window.  
 
-The third case is the dynamic to static case.  In this case, a website
-may provide links to static pages only upon traversal of some dynamic
-pages.  Thus, there are some URLs that are not reachable by purely
-static traversals of the site, but after performing some CGI
-interactions, these URLs might be revealed to a client.  In this case,
-we should limit access to these URLs to clients that have recently
-completed the CGI scripts that provide them.  By observing client
-interaction with the site, we can see when and to whom these URLs are
-revealed.  We can then selectively allow access to client who have
-been exposed to these URLs within an appropriate time window.  
-
-The fourth case is the dynamic to dynamic case.  In this case, the
-user is typically presented with a dynamically generated set of
-forms.  The user sets various parameters using drop-down menus, radio
-buttons, and text fields.  The user then submits these to the server,
-typically sending them back to the same script that first generated
-the page.  This is the case that leads to the more dangerous attacks,
-and this is where we can provide the greatest benefit.  An example of
-such an attack would be sending ```rm -rf *`'' as the value for a
-parameter that was to be used as an argument for a script on the
-server.  If the server uses that parameter without proper checking, it
-will invoke the attackers code.  However, if we recognize that ```rm
--rf *`'' was not one of the values of the drop-down menu for that
-parameter, we can block the submission.  
+%The fourth case is the dynamic to dynamic case.  In this case, the
+%user is typically presented with a dynamically generated set of
+%forms.  The user sets various parameters using drop-down menus, radio
+%buttons, and text fields.  The user then submits these to the server,
+%typically sending them back to the same script that first generated
+%the page.  This is the case that leads to the more dangerous attacks,
+%and this is where we can provide the greatest benefit.  An example of
+%such an attack would be sending ```rm -rf *`'' as the value for a
+%parameter that was to be used as an argument for a script on the
+%server.  If the server uses that parameter without proper checking, it
+%will invoke the attackers code.  However, if we recognize that ```rm
+%-rf *`'' was not one of the values of the drop-down menu for that
+%parameter, we can block the submission.  
 
 
 Our overall goal with such as system is to be faithful to an honest
@@ -377,8 +367,8 @@ is refused. Otherwise, it is passed to the web server.
 
 \section{Efficacy of Such Techniques}
 
-In order to assess the efficacy of this technique, we built a prototype
-that \edit{...}  Our prototype takes a set of local entry points, such
+We built a prototype to assess the efficacy of these methods.
+Our prototype takes a set of local entry points, such
 as http://lasr.cs.ucla.edu/, http://lasr.cs.ucla.edu/~matt/, etc.,
 crawls the pages, and adds the URLs to the reachability graph. This
 process then recurses over all of the locally linked URLs in the
@@ -395,16 +385,15 @@ normally.
 Requests for unreachable URLs, pages that are not in the
 reachability graph, are answered with HTTP 403 errors.
 
-\edit{To evaluate our prototype}, we analyzed our local web server's link
-structure, and processed five months of local web traces. The site
-linked approximately 9,600 unique local documents, and the traces
-included requests for over 14,000 unique local URLs, consisting of
-base links and parameters. Of the unique local documents, 30 of those
-were CGI scripts or parameterized forms that accounted for the
-remaining 4,000 requests. Both prototype functions functioned as
-theorized, blocking requests for content not present in the
-reachability graph, and blocking HTTP requests included form options
-not identified in the original HTML form.
+We analyzed our local web server's link structure, and processed five
+months of local web traces. The site linked approximately 9,600 unique
+local documents, and the traces included requests for over 14,000
+unique local URLs, consisting of base links and parameters. Of the
+unique local documents, 30 of those were CGI scripts or parameterized
+forms that accounted for the remaining 4,000 requests. Both prototype
+functions functioned as theorized, blocking requests for content not
+present in the reachability graph, and blocking HTTP requests included
+form options not identified in the original HTML form.
 
 The requests that were blocked were more interesting. Our prototype
 served to detect anomalies in web server traffic, identifying
@@ -439,9 +428,48 @@ vulnerabilities, e.g., /MSOffice/cltreq.asp, /\_vti\_bin/owssvr.dll.
 
 \section{Broader Applications}
 
-\edit{This will be our concluding section.  Explain how this barely
-scratches the surface.  Discuss Javascript, maybe other active
-content.  Maybe other domains.  Come up with some other conclusion.}
+%\edit{This will be our concluding section.  Explain how this barely
+%scratches the surface.  Discuss Javascript, maybe other active
+%content.  Maybe other domains.  Come up with some other conclusion.}
+
+Our preliminary analysis considered two simple cases, but there are a
+number of other ways we can benefits from this concept.  First, there
+are ways that the basic methods can be made flexible in order to
+address different assumptions about how the web is used.
+Additionally, there is promise for these methods to be applied to
+Javascript and possibly other client side active code.  
+
+Many websites have specific notions of how their content should be
+accessed.  These sites often have a precise sequence for page access
+that discourages bookmarking and ``deep-linking.''  Presently, they
+must explicitly describe the sequence of pages and explicitly allow
+valid transitions.  Using our inference methods, it should be quite
+simple to require that such sites are accessed in the prescribed
+order.  The site builder would not be required to do anything.  The
+order of access would be mediated by the filtering proxy.  Rather than
+serving any page that appeared in the reachability graph, it would
+only allow access patterns that followed edges in the graph.  
+
+
+In designing our prototype, we worked from the assumption that CGI
+forms are usually submitted back to the same page that generated the
+forms.  This is by no means required, and would be relatively simple
+to extend our prototype to handle GETs and POSTs made to other pages
+on the same site.  In order to be practical and scalable, this would
+require careful management of state and session information, but it
+would certainly be possible to do so.  The more interesting notion
+that arose from this idea is that not all web forms need necessarily
+be submitted to the site that originally served the forms.  Although
+it is most likely rare, and probably also widely discouraged by site
+owners, in principle anyone can offer a front end to someone else's
+CGI scripts.  For example, someone could prepare a ``better''
+interface to Amazon or Google, that allows you to easily set
+parameters that are perhaps not so easy to set using existing forms.
+Favorability and legality aside, this would present a particular
+challenge for our techniques.  We do believe however, there were only
+a small set of authorized third parties offering alternative forms, we
+should easily be able incorporate them into such a system.  
+
 
 A significant portion of the dynamically generated pages often use
 Javascript to enhance the illusion of server interactivity on the web.
@@ -453,24 +481,45 @@ we can ensure that this has properly and faithfully taken place before
 allowing submissions to reach the server.  Although determining the
 valid execution of Javascript on the client side is impractical in the
 general case, we believe that a combination of simplifying assumptions
-and heuristics can allow us to determine if a client request is the
-result of an honest execution of client side code.
+and heuristics can allow us to determine if a client request could
+plausibly be the result of an honest execution of client side code.
 
-\edit{Move this discussion later. For
-prototyping purposes, we assume that GETs and POSTs with options are
-passed to the form in question; this is not generally true, as these
-options may be submitted to any URL. This will require managing more
-page and session information. Make sure to discuss it!}
+Aside from Javascript, there are several other forms of client side code
+that are popular on the Web today, including Flash and Java.  Given
+that these are not transparent, it would be far more difficult to
+observe the outgoing content and infer the proper behavior at the
+client.  It may be possible though, ideally with no imposition on the
+original programmer, to instrument this code so as to verify certain
+properties of its execution on the client side.  The leverage we hope
+to apply here is that we do not want proof that the client executed
+the code properly.  Rather, we simply want evidence that the result
+returned by the client could conceivably be a valid result of the code
+in question.  The ability to and utility of doing so is the subject of
+further research.  
+
+Beyond the web, there may be other areas that can benefit from this
+concept.  In principle, any client-server application in which the
+client may not have the servers best interests at heart could use
+these techniques.  Video game programmers, for example, might like to
+know that the responses being sent back from clients are within the
+range of acceptable results from the client code.  Remote access
+systems, such as ssh, could gain protection by being able to recognize
+deviations from acceptable protocol responses before an attack is able
+to succeed.  Ideally, these methods would have minimal impact on how
+programmers write code and also not depend on programmers' security
+expertise.  
 
 
-The techniques we have offered about can eliminate a portion of the
-possible attacks on the web.  They can automatically validate
+The methods we have offered above can effectively eliminate a portion
+of the possible attacks on the web.  They can automatically validate
 acceptable web behavior while consistently rejecting bad behavior.
 These techniques can be efficiently implemented in a standalone proxy
-or in a tightly coupled webserver module.  Depending upon the
+or in a tightly-coupled webserver module.  Depending upon the
 implementation, such systems could be made virtually transparent to
 web programmers and authors.  They can also be made simple for system
-administrators to configure and manage.
+administrators to configure and manage.  Extracting and inferring
+intent can be exploited for immediate benefits on the web and offers
+promise for broader areas as well.  
 
 
 %\nocite{*}
