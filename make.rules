@@ -43,11 +43,13 @@ fast:	$(NAME).dvi
 
 
 fastps : $(NAME).dvi
-	dvips -o $(NAME).ps $(NAME).dvi
+	dvips -t letter -o $(NAME).ps $(NAME).dvi
+#	dvips -O 0cm,2cm -o $(NAME).ps $(NAME).dvi
 
 
 $(NAME).ps : itright ${EPSS}
-	dvips -Pamz -Pcmz -o $(NAME).ps $(NAME).dvi
+	dvips -t letter -Pamz -Pcmz -Ppdf -o $(NAME).ps $(NAME).dvi
+#	dvips -O 0cm,2cm -Pamz -Pcmz -Ppdf -o $(NAME).ps $(NAME).dvi
 #bad command -Ppdf make fi british pound.
 
 itright :
