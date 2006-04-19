@@ -1,11 +1,11 @@
-%\documentclass[twocolumn]{article}
-\documentclass[11pt]{usenixsubmit}
+\documentclass[twocolumn]{article}
+%\documentclass[11pt]{usenixsubmit}
 
 %usits, twocolumn
 \usepackage{epsfig}
-%\usepackage{usenix}
 
-%\usepackage{times}
+\usepackage{usenix}
+\usepackage{times}
 
 \usepackage{janice}
 
@@ -41,7 +41,7 @@ University of California, Los Angeles\\
 \begin{document}
 
 \maketitle
-%\thispagestyle{empty}
+\thispagestyle{empty}
 
 
 %{\centering\subsection*{Abstract}}
@@ -65,11 +65,11 @@ compromises.
 \section{Introduction}
 \label{introduction}
 
-\edit{Set the scene.  Web is insecure.  Web uses explicit security
-mechanisms, permissions.  The makers and builders (authors,
-programmers, people who move stuff) of the web don't know explicit
-security.  They do contribute information to implicit security.  Touch
-very briefly on related work.  How can we do better?}
+%\edit{Set the scene.  Web is insecure.  Web uses explicit security
+%mechanisms, permissions.  The makers and builders (authors,
+%programmers, people who move stuff) of the web don't know explicit
+%security.  They do contribute information to implicit security.  Touch
+%very briefly on related work.  How can we do better?}
 
 
 In the decade and a half since its inception, the World Wide Web
@@ -85,90 +85,44 @@ interactive content for a living.
 
 
 The current techniques for securing the World Wide Web are
-fundamentally flawed.
-
-The common problem shared among these techniques is their reliance on
-an explicit security model.  The exposure of files in the web
-directory is controlled by the setting of permission bits in the
-filesystem.  The input to CGI scripts must be explicitly validated by
-the programmer writing the scripts.  Although these protections can be
-highly effective, they are often overlooked, and even when they are
-not, they are often used incorrectly.  We believe that explicit
-protections alone are inadequate.
+fundamentally flawed.  The common problem shared among these
+techniques is their reliance on an explicit security model.  The
+exposure of files in the web directory is controlled by the setting of
+permission bits in the filesystem.  The input to CGI scripts must be
+explicitly validated by the programmer writing the scripts.  Although
+these protections can be highly effective, they are often overlooked,
+and even when they are not, they are often used incorrectly.  We
+believe that explicit protections alone are inadequate.
 
 The web is continuously being built and modified by millions of
 authors and web programmers.  It is very easy to post content on the
 web.  Adequately protecting that content and the server on which it
-resides is substantially more difficult.  We cannot require that
-everyone who modifies the web be a security expert.  Rather than
-relying on each person who makes a change to a website to correctly
-update security settings, we propose that 
+resides is substantially more difficult. Every day, millions of people
+modify their websites, and every day they make mistakes.  Sometimes
+these mistakes expose information intended to be private.  Other times
+these mistakes allow attackers to gain unauthorized access to servers.
 
-It has faced a number of challenges, but it has time and again
-demonstrated the determination and ability to prevail.  It has adapted
-to support numerous ways of searching and accessing information,
-presenting digital media, and supporting electronic commerce.  This is
-due in no small part to a great many programmers world wide who every
-day are hard at work devising ways to do the unimaginable using only a
-relatively simple interface: the web browser.
-
-Behind every page is an author, a human.  Not everyone who wishes to
-publish a website can be expected to be a security expert.  Further
-more, not everyone who writes a CGI script can be expected to be a
-security expert.  Every day, millions of people modify their websites,
-and every day they make mistakes.  Sometimes these mistakes expose
-information intended to be private.  Other times these mistakes allow
-attackers to gain unauthorized access to servers.  Many of these
-attacks are completely preventable.  \edit{We propose a system that
-automatically detects these cases and prevents them.}
+Mistakes on the part of web authors and CGI programmers can lead to
+very serious exposure of private information or attacker control of
+the webserver.  These security holes allow such attacks as
+manipulation of electronic commerce systems \cite{iss42} and premature
+release of privileged information \cite{applyyourself}.  Attackers and
+other clever users can guess ``hidden'' URLs or manipulate CGI
+parameters causing the server to provide content and perform services
+that site builders had not anticipated.  
 
 
-\edit{In many cases, if users interact with a website in normal ways using a
-normal web browser, then that site may be completely safe from
-attack.  However, that same site may be vulnerable to attacks by means
-of changing URLs or CGI parameters.  By filtering incoming requests,
-and only allowing those requests that could conceivably have come from
-an honest user interacting with the site through a normal web browser,
-we can eliminate a number of potential attacks.  Effectively, any
-behavior restrictions that are currently only enforceable by the
-client can be made enforceable by an intelligent proxy at the server
-side.}
-
-\edit{They may place data in the web tree without exposing the URL to
-anyone, and with the intention that no one will be able to access the
-document.  However, through search engine caches and URL guessing, it
-may be possible for someone to determine the URL, possibly through
-trial and error, and access data that the owner does not intend to be
-accessible.}
-
-
-\edit{There have been cases in which attackers rewrote the contents of URLs
-representing virtual shopping baskets, allowing them to obtain
-merchandise at a deep discount \cite{iss42}.  Knowledgeable users can
-often convince web sites to give them information that cannot be
-obtained directly from the web interface by deducing and creating
-appropriate URLs.  The cases in 2005 of business school applicants who
-were able to access their application records improperly to determine
-their status are one example \cite{applyyourself}.  As another
-example, until recently it was possible to obtain desirable seats
-(such as those in aisles that have extra legroom) on a particular
-airline even when the web interface did not offer those seats to you
-(presumably because you did not qualify for them) by specially
-crafting the URL that requested seats on a flight one has booked.
-There are many other such cases.}
-
-Various methods have been proposed to combat various aspects of these
-problems, typically involving either manually embedding validation
-codes in the HTML, or specialized, domain-specific policy languages.
+%FIX FLOW
 
 Form modification \cite{iss42}, SQL injection, and cross-site scripting
 \cite{cert} have plagued the web in recent years, and several methods
-have been proposed to deal with them.  
-
-Some projects \cite{bigwig, abstracting, spectre} have investigated
-the use of augmenting web content with custom policy constraints that
-are compiled into server- and client-side code that validate user
-input against the constraints. 
+have been proposed to deal with them.  Such methods typically involve
+either manually embedding validation codes in the HTML or using
+specialized, domain-specific policy languages.  Some projects
+\cite{bigwig, abstracting, spectre} have investigated the use of
+augmenting web content with custom policy constraints that are
+compiled into server- and client-side code that validate user input
+against the constraints.
 
 The average web content author is not a security expert and cannot be
 expected to develop appropriate policy constraints using these languages.
@@ -179,13 +133,71 @@ learn a formal security rule system or change their web scripting
 language of choice.  In order to be successful, we need to offer a
 solution that does not impact programmers and web authors.
 
+%FIX FLOW
+
+In most cases, these attacks are completely preventable.  Clearly,
+qualified security experts could anticipate these attacks and build
+website that are invulnerable to them.  However, we cannot require
+that everyone who modifies a website be a security expert.  Rather
+than relying on each person who makes a change to a website to
+correctly update security settings, we believe that through analysis
+of websites and web pages, it is possible to automatically infer the
+intent of the site builders.  Using this information, it should be
+possible to block malicious web requests while serving legitimate
+ones.  
+
+%\edit{...}
+%It has faced a number of challenges, but it has time and again
+%demonstrated the determination and ability to prevail.  It has adapted
+%to support numerous ways of searching and accessing information,
+%presenting digital media, and supporting electronic commerce.  This is
+%due in no small part to a great many programmers world wide who every
+%day are hard at work devising ways to do the unimaginable using only a
+%relatively simple interface: the web browser.
+%Behind every page is an author, a human.  Not everyone who wishes to
+%publish a website can be expected to be a security expert.  Further
+%more, not everyone who writes a CGI script can be expected to be a
+%security expert.  
+
+%\edit{These mistakes lead to... There have been cases in which attackers rewrote the contents of URLs
+%representing virtual shopping baskets, allowing them to obtain
+%merchandise at a deep discount} \cite{iss42}.  Knowledgeable users can
+%often convince web sites to give them information that cannot be
+%obtained directly from the web interface by deducing and creating
+%appropriate URLs.  The cases in 2005 of business school applicants who
+%were able to access their application records improperly to determine
+%their status are one example \cite{applyyourself}.  As another
+%example, until recently it was possible to obtain desirable seats
+%(such as those in aisles that have extra legroom) on a particular
+%airline even when the web interface did not offer those seats to you
+%(presumably because you did not qualify for them) by specially
+%crafting the URL that requested seats on a flight one has booked.
+%There are many other such cases.
+
+
+%\edit{They may place data in the web tree without exposing the URL to
+%anyone, and with the intention that no one will be able to access the
+%document.  However, through search engine caches and URL guessing, it
+%may be possible for someone to determine the URL, possibly through
+%trial and error, and access data that the owner does not intend to be
+%accessible.}
 
 \section{Harnessing Author Intent}
-\edit{We have this great idea about inferring author intent.  We're
-goint to put forth a couple of ways to do so.  Ultimately, we want to
-make use of everything we can.  Two examples, among others: static
-link graph, forms.  Be non-destructive, good-faith.  No false
-positives.  Explain our goals.  }
+%\edit{We have this great idea about inferring author intent.  We're
+%going to put forth a couple of ways to do so.  Ultimately, we want to
+%make use of everything we can.  Two examples, among others: static
+%link graph, forms.  Be non-destructive, good-faith.  No false
+%positives.  Explain our goals.  }
+
+When users interact with a website in normal ways using a normal web
+browser, that site may be completely safe from attack.  However, that
+same site may be vulnerable to attacks by means of changing URLs or
+CGI parameters.  By filtering incoming requests and only allowing
+those requests that could conceivably have come from an honest user
+interacting with the site through a normal web browser, we can
+eliminate a number of potential attacks.  Effectively, any behavior
+restrictions that are currently only enforceable by the client can be
+enforced by an intelligent proxy at the server side.
 
 There are two ways that security policies are specified on the web.
 One is the explicit settings of the web server, the permissions of
@@ -198,20 +210,17 @@ about values of parameters that are returned when the forms are
 submitted.  These assumptions are dangerous.  There is nothing
 stopping someone from guessing that the solutions to ``{\tt hw.html}''
 are already on the server in a file called ``{\tt soln.html}'' but
-simply not yet linked.  There is also nothing stopping an attacker
-from sending ``{\tt foo'; DROP TABLE bar; -{}-}'' as the value for a
-drop-down menu of city names.  Detecting and enforcing these
-assumptions, however, could be greatly beneficial.  In this vein, we
-have isolated some classes of attacks that can be automatically
-detected and prevented.  Below, we discuss some techniques to do so.
+simply not yet linked.  If the file is present and the file has lax
+permissions, the server will serve it, even though it is not yet
+linked from anywhere on the website.  There is also nothing stopping
+an attacker from sending ``{\tt foo'; DROP TABLE bar; -{}-}'' as the
+value for a drop-down menu of city names.  Detecting and enforcing
+these assumptions could be greatly beneficial.  In this vein, we have
+isolated some classes of attacks that can be automatically detected
+and prevented using this method.  Below, we discuss some techniques to
+do so.
 
-
-Below we examine the types of web sites to which this concept applies.
-We address the theoretical basis for implementing such a proxy and the
-practical considerations in doing so.  We discuss some related
-research and also further work to be done in this area.
-
-
+\edit{techniques $\rightarrow$ methodology}
 
 Our proposed techniques are founded upon basic assumptions about how
 users interact with the web.  Our first assumption has to do with how
