@@ -427,9 +427,16 @@ challenge for our techniques.  We do believe however, if there were only
 a small set of authorized third parties offering alternative forms, we
 should easily be able incorporate them into such a system.  
 
-%FIX nod to ssl
 Many interactive websites handle private information that requires
-them to use a strong form of secure transport, normally SSL. 
+them to use a strong form of secure transport, normally SSL.  Although
+this protects the data in transport, it does not protect the webserver
+from the kinds of attacks we have discussed.  In order to use these
+techniques with SSL, it is simplest to implement the filtering proxy
+as a webserver module.  This would give the proxy access to the
+unencrypted stream, thereby allowing it to make inferences and apply
+them.  Even though one might suppose the security standards of web
+programmers for such sites to be higher, they could always benefit
+from extra protection.  
 
 A significant portion of the dynamically generated pages often use
 Javascript to enhance the illusion of server interactivity on the web.
@@ -482,7 +489,7 @@ intent can be exploited for immediate benefits on the web and offers
 promise for broader areas as well.  
 
 
-\nocite{*}
+%\nocite{*}
 \bibliographystyle{plain}
 \bibliography{webfilter}
 
