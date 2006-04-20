@@ -75,7 +75,7 @@ compromises.
 In the decade and a half since its inception, the World Wide Web
 has seen a remarkable amount of growth.  In part, this growth is a
 testament to how simple it is to put something on the web.  Today,
-everyone can easily take part in building the web, from highly skilled
+everyone with access to the Internet can easily take part in building the web, from highly skilled
 programmers to children barely old enough to type.  The success of the
 web is due, in no small part, to the fact that a diverse group of
 people contribute to it every day.  Unfortunately, the vast majority
@@ -85,9 +85,9 @@ interactive content for a living.
 
 
 The current techniques for securing the World Wide Web are
-fundamentally flawed.  The common problem shared among these
+fundamentally flawed.  The common problem shared by these
 techniques is their reliance on an explicit security model.  The
-exposure of files in the web directory is controlled by the setting of
+exposure of files in web directories is controlled by the setting of
 permission bits in the filesystem.  The input to CGI scripts must be
 explicitly validated by the programmer writing the scripts.  Although
 these protections can be highly effective, they are often overlooked,
@@ -228,7 +228,8 @@ Effectively, any behavior restrictions that are currently only
 enforceable by the client can be enforced by an intelligent proxy at
 the server side.  In this vein, we have isolated some classes of
 attacks that can be automatically detected and prevented using this
-method.  Below, we discuss some techniques to do so.
+method.  
+%Below, we discuss some techniques to do so.
 
 %\edit{techniques $\rightarrow$ methodology}
 
@@ -241,6 +242,8 @@ users type in a domain name and are taken to the root for that
 website.  Aside from the root, however, we claim that users should
 only be granted access to pages that are accessible through other
 links on that site.
+%FIX CLARITY - not enforcing link transitions
+
 
 Sometimes, web authors place files in the web filesystem that they do
 not intend to be accessible.  They have not linked to such files from
@@ -266,6 +269,7 @@ accessible to users and what should not. A given page is considered
 reachable if it is linked to by another reachable page.  The root of
 the website and any other special entry points specified by the site
 administrator are always considered reachable.  This recursive
+%FIX what about content authors?  
 definition can be applied locally through filesystem analysis or
 remotely via requests to the web server itself. The result of such an
 algorithm is a directed graph indicating all pages that are accessible
@@ -274,7 +278,7 @@ transitions.
 
 Our second assumption focuses on dynamic content in the form of CGI
 scripts.  Generally, when users interact with CGI scripts, they do so
-through a standard web browser.  In doing so, there interactions are
+through a standard web browser.  In doing so, their interactions are
 in certain ways restricted to those intended by the page designer.  If
 the page contains links to dynamic pages with embedded parameters, we
 would like to prevent the user from changing those embedded
@@ -288,6 +292,7 @@ intended for users to be able to set this parameter arbitrarily, and by
 determining the set of invocations sanctioned by the site designer, we
 can block all requests that choose values for this parameter that do
 not come from the acceptable range.
+%FIX add example?  counter?  real world example?
 
 Some pages, on the other hand, are dynamic pages that produce static
 links for the user to follow.  Such a page may provide links to static
@@ -303,7 +308,8 @@ can see when and to whom these URLs are revealed.  We can then
 selectively allow access to clients who have been exposed to these
 URLs within an appropriate time window.
 
-Finally, and perhaps most interesting, we consider CGI form input.
+Finally, we consider CGI form input.
+%FIX Kevin doesn't like
 Most CGI scripts typically present users with a dynamically generated
 set of forms.  The user sets various parameters using drop-down menus,
 radio buttons, and text fields.  The user then submits these to the
@@ -413,7 +419,7 @@ several options, one of which can be selected. The options encoded in
 the form imply what input is acceptable to the web server. To
 determine compliance with the form's specification, the prototype
 looks at the incoming GET or POST referring to a form, and builds an
-internal model of that form's options. If the parameters in the
+internal model of the original form's options. If the parameters in the
 incoming HTTP request are not compatible with that model, the request
 is refused. Otherwise, it is passed to the web server.  This method
 clearly generalizes to other types of input forms.  
@@ -424,6 +430,7 @@ local documents, and the traces included requests for over 14,000
 unique local URLs, consisting of base links and parameters. Of the
 unique local documents, 30 of those were CGI scripts or parameterized
 forms that accounted for the remaining 4,000 requests. Both prototype
+%FIX functions functioned
 functions functioned as theorized, blocking requests for content not
 present in the reachability graph, and blocking HTTP requests included
 form options not identified in the original HTML form.
@@ -441,7 +448,7 @@ content, while non-referred requests were likely bookmarked links,
 URLs directly entered into a browser, or URLs dynamically generated by
 worms or other malicious software.
 
-Of the referred requests, many \edit{do we have numbers?} were requesting
+Of the referred requests, many were requesting
 existing local content that was not linked into the graph. This is due
 to changes in the web content, or to unlinked content that a user
 places in his or her web directory and then communicates references
@@ -462,7 +469,7 @@ vulnerabilities, e.g., /MSOffice/cltreq.asp, /\_vti\_bin/owssvr.dll.
 The analysis of our prototype is quite promising.  The method we have
 proposed appears to work well in simple cases, and we believe that it
 is possible to extend these techniques to capture a wide range of
-author and programmer intent.  Also, our preliminary analysis of log
+author and programmer intentions.  Also, our preliminary analysis of log
 data shows that there are certainly situations in which this approach
 can be applied.  In our case, we discovered some content that had been
 orphaned in the web tree, but was still being crawled by search
@@ -479,11 +486,11 @@ examining author intent.
 %content.  Maybe other domains.  Come up with some other conclusion.}
 
 Our preliminary analysis considered two simple cases, but there are a
-number of other ways we can benefits from this concept.  First, there
-are ways that the basic methods can be made flexible in order to
+number of other ways we can benefit from this concept.  First, there
+are ways that the basic methods can be adapted to
 address different assumptions about how the web is used.
 Additionally, there is promise for these methods to be applied to
-Javascript and possibly other client side active code.  
+Javascript and possibly other types of client-side active code.  
 
 Many websites have specific notions of how their content should be
 accessed.  These sites often have a precise sequence for page access
@@ -512,7 +519,7 @@ CGI scripts.  For example, someone could prepare a ``better''
 interface to Amazon or Google, that allows you to easily set
 parameters that are perhaps not so easy to set using existing forms.
 Favorability and legality aside, this would present a particular
-challenge for our techniques.  We do believe however, there were only
+challenge for our techniques.  We do believe however, if there were only
 a small set of authorized third parties offering alternative forms, we
 should easily be able incorporate them into such a system.  
 
@@ -540,7 +547,7 @@ properties of its execution on the client side.  The leverage we hope
 to apply here is that we do not want proof that the client executed
 the code properly.  Rather, we simply want evidence that the result
 returned by the client could conceivably be a valid result of the code
-in question.  The ability to and utility of doing so is the subject of
+in question.  The possibility and utility of doing so is the subject of
 further research.  
 
 Beyond the web, there may be other areas that can benefit from this
