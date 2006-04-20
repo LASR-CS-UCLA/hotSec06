@@ -122,29 +122,36 @@ specialized, domain-specific policy languages.  Some projects
 \cite{bigwig, abstracting, spectre} have investigated the use of
 augmenting web content with custom policy constraints that are
 compiled into server- and client-side code that validate user input
-against the constraints.
+against the constraints.  It is not reasonable or practical to expect
+web authors and programmers to learn a formal security rule system or
+change their web scripting language of choice.  Therefore, we do not
+believe these approaches are likely to see widespread adoption.  In
+order to be successful, we need to offer a solution that does not
+impact web programmers and authors.  
 
-The average web content author is not a security expert and cannot be
-expected to develop appropriate policy constraints using these languages.
-Therefore, these approaches are not likely to see widespread adoption.
-\edit{Furthermore, we cannot even expect experienced web programmers to be
-security experts.}  It is not reasonable or practical to expect them to
-learn a formal security rule system or change their web scripting
-language of choice.  In order to be successful, we need to offer a
-solution that does not impact programmers and web authors.
+%The average web content author is not a security expert and cannot be
+%expected to develop appropriate policy constraints using these languages.
+%Therefore, these approaches are not likely to see widespread adoption.
+%\edit{Furthermore, we cannot even expect experienced web programmers to be
+%security experts.}  It is not reasonable or practical to expect them to
+%learn a formal security rule system or change their web scripting
+%language of choice.  In order to be successful, we need to offer a
+%solution that does not impact programmers and web authors.
 
 %FIX FLOW
 
-In most cases, these attacks are completely preventable.  Clearly,
-qualified security experts could anticipate these attacks and build
-website that are invulnerable to them.  However, we cannot require
-that everyone who modifies a website be a security expert.  Rather
-than relying on each person who makes a change to a website to
+These types of attacks are completely preventable in most cases.  
+Clearly, qualified security experts could anticipate these attacks and
+build website that are invulnerable to them.  However, we cannot
+require that everyone who modifies a website be a security expert.
+Rather than relying on each person who makes a change to a website to
 correctly update security settings, we believe that through analysis
 of websites and web pages, it is possible to automatically infer the
-intent of the site builders.  Using this information, it should be
-possible to block malicious web requests while serving legitimate
-ones.  
+intent of the site builders.  Although site designers may not be
+security experts, they do implicitly provide some information about
+how they intend their sites to be accessed.  Using this information,
+it should be possible to block malicious web requests while serving
+legitimate ones.
 
 %\edit{...}
 %It has faced a number of challenges, but it has time and again
@@ -210,15 +217,16 @@ attacks.
 
 %FIX FLOW
 When users interact with a website in normal ways using a normal web
-browser, they may unknowingly be adhering to the assumptions made by
-the site builders.  However, that same site may be vulnerable to
-attacks by means of changing URLs or CGI parameters.  By filtering
-incoming requests and only allowing those requests that could
-conceivably have come from an honest user interacting with the site
-through a normal web browser, we can eliminate a number of potential
-attacks.  Effectively, any behavior restrictions that are currently
-only enforceable by the client can be enforced by an intelligent proxy
-at the server side.  In this vein, we have isolated some classes of
+browser, that site may be completely protected from certain attacks as
+long as users unknowingly adhere to the assumptions made by the
+site builders.  However, that same site may be vulnerable to attacks
+by means of changing URLs or CGI parameters.  By filtering incoming
+requests and only allowing those requests that could conceivably have
+come from an honest user interacting with the site through a normal
+web browser, we can eliminate a number of potential attacks.
+Effectively, any behavior restrictions that are currently only
+enforceable by the client can be enforced by an intelligent proxy at
+the server side.  In this vein, we have isolated some classes of
 attacks that can be automatically detected and prevented using this
 method.  Below, we discuss some techniques to do so.
 
@@ -264,6 +272,52 @@ algorithm is a directed graph indicating all pages that are accessible
 from a set of valid entry points given some legitimate series of
 transitions.
 
+Our second assumption focuses on dynamic content in the form of CGI
+scripts.  Generally, when users interact with CGI scripts, they do so
+through a standard web browser.  In doing so, there interactions are
+in certain ways restricted to those intended by the page designer.  If
+the page contains links to dynamic pages with embedded parameters, we
+would like to prevent the user from changing those embedded
+parameters.  In theory, the dynamic page is only intended to be
+invoked using the fixed set of parameters that occur in static
+references to it within the website.  By restricting invocations of
+that script to ones that appears elsewhere on the site, we can prevent
+attacks like the example above, which rely on crafting a URL to
+contain a malicious parameter.  The site designer clearly never
+intended for users to be able to set this parameter arbitrarily, and by
+determining the set of invocations sanctioned by the site designer, we
+can block all requests that choose values for this parameter that do
+not come from the acceptable range.
+
+Some pages, on the other hand, are dynamic pages that produce static
+links for the user to follow.  Such a page may provide links to static
+pages only upon traversal of dynamic pages.  Thus, there are some URLs
+that are not reachable by purely static traversals of the site, but
+after performing some CGI interactions, these URLs might be revealed
+to a client.  These URLs may not be captured during our construction
+of the reachability graph, but we do want users to be able to
+legitimately access these pages.  In this case, we should limit access
+to these URLs to clients that have recently exercised the CGI scripts
+that provide them.  By observing client interaction with the site, we
+can see when and to whom these URLs are revealed.  We can then
+selectively allow access to clients who have been exposed to these
+URLs within an appropriate time window.
+
+Finally, and perhaps most interesting, we consider CGI form input.
+Most CGI scripts typically present users with a dynamically generated
+set of forms.  The user sets various parameters using drop-down menus,
+radio buttons, and text fields.  The user then submits these to the
+server, typically sending them back to the same script that first
+generated the page.  This is the case that exposes sites to the more
+dangerous attacks, and this is where we can provide the greatest
+benefit.  An example of such an attack would be sending ```rm -rf *`''
+as the value for a parameter that was to be used as an argument for a
+script on the server.  If the server uses that parameter in a shell
+invocation without proper checking, it will invoke the attackers code.
+However, if we recognize that ```rm -rf *`'' was not one of the values
+of the drop-down menu for that parameter, we can block the submission.
+
+
 
 %\subsection{Case Analysis}
 %\label{caseAnalysis}
@@ -271,49 +325,27 @@ transitions.
 %The second case is the static to dynamic case.  In this case, a
 %website may contain static pages that encode URLs that reference
 %dynamic pages.  One example of this is a \edit{come up with some good
-%example here}.  In theory, the dynamic page is only intended to be
-%invoked using the fixed set of parameters that occur in static
-%references to it within the website.  By restricting invocations of
-%that script to ones that appears elsewhere on the site, we can prevent
-%attacks like the example above, which rely on crafting a URL to
-%contain a malicious parameter.  The site designer clearly never
-%intended for users to be able to set this parameter, and by
-%determining the set of invocations sanctioned by the site designer, we
-%can block all requests that choose values for this parameter that do
-%not come from the acceptable range.
+%example here}.  
+
+
 
 %The third case is the dynamic to static case.  In this case, a website
-%may provide links to static pages only upon traversal of some dynamic
-%pages.  Thus, there are some URLs that are not reachable by purely
-%static traversals of the site, but after performing some CGI
-%interactions, these URLs might be revealed to a client.  In this case,
-%we should limit access to these URLs to clients that have recently
-%completed the CGI scripts that provide them.  By observing client
-%interaction with the site, we can see when and to whom these URLs are
-%revealed.  We can then selectively allow access to client who have
-%been exposed to these URLs within an appropriate time window.  
 
 %The fourth case is the dynamic to dynamic case.  In this case, the
-%user is typically presented with a dynamically generated set of
-%forms.  The user sets various parameters using drop-down menus, radio
-%buttons, and text fields.  The user then submits these to the server,
-%typically sending them back to the same script that first generated
-%the page.  This is the case that leads to the more dangerous attacks,
-%and this is where we can provide the greatest benefit.  An example of
-%such an attack would be sending ```rm -rf *`'' as the value for a
-%parameter that was to be used as an argument for a script on the
-%server.  If the server uses that parameter without proper checking, it
-%will invoke the attackers code.  However, if we recognize that ```rm
-%-rf *`'' was not one of the values of the drop-down menu for that
-%parameter, we can block the submission.  
+%user is typically presented with 
 
 
-Our overall goal with such a system is to be faithful to an honest
-traversal of the website in question.  If we are able to correctly
-infer how an honest client can behave, or for practical purposes,
-determine if each web request could possibly be the product of an
-honest client, then we can ensure that we never block a valid
-request.  Thus, our system can claim to have no false positives.  
+
+By inferring intent, and then enforcing the rules and policies we
+extract from that intent, we can substantially reduce the exposure to
+these types of attacks.  Ultimately, however, our overall goal with
+such a system is to be faithful to an honest traversal of the website
+in question.  If we are able to correctly infer how an honest client
+can behave, or for practical purposes, determine if each web request
+could possibly be the product of an honest client, then we can ensure
+that we never block a valid request.  Thus, our method can
+aggressively prevent certain types of malicious behavior and yet still
+reasonably claim to have no false positives.
 
 
 
