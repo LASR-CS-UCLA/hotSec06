@@ -58,7 +58,7 @@ valid parameters, etc. This paper examines the problem of web
 security, discusses the dual specifications of explicit and implicit
 security policy, and presents techniques for harnessing author intent
 to provide better security.
-
+\end{abstract}
 
 %Security on the World Wide Web is notoriously lacking.  Current
 %approaches to solving this problem are too onerous to be practical.
@@ -69,7 +69,7 @@ to provide better security.
 %Based upon assumptions about legitimate web access, we present
 %techniques that can detect and prevent certain classes of web-based
 %compromises. 
-\end{abstract}
+
 
 % }}
 
@@ -124,7 +124,7 @@ parameters causing the server to provide content and perform services
 that site builders had not anticipated.  
 
 
-%FIX FLOW
+%FIX Cross-site Scripting?
 
 Form modification \cite{iss42}, SQL injection, and cross-site scripting
 \cite{cert} have plagued the web in recent years, and several methods
@@ -141,17 +141,6 @@ believe these approaches are likely to see widespread adoption.  In
 order to be successful, we need to offer a solution that does not
 impact web programmers and authors.  
 
-%The average web content author is not a security expert and cannot be
-%expected to develop appropriate policy constraints using these languages.
-%Therefore, these approaches are not likely to see widespread adoption.
-%\edit{Furthermore, we cannot even expect experienced web programmers to be
-%security experts.}  It is not reasonable or practical to expect them to
-%learn a formal security rule system or change their web scripting
-%language of choice.  In order to be successful, we need to offer a
-%solution that does not impact programmers and web authors.
-
-%FIX FLOW
-
 These types of attacks are completely preventable in most cases.  
 Clearly, qualified security experts could anticipate these attacks and
 build website that are invulnerable to them.  However, we cannot
@@ -164,42 +153,6 @@ security experts, they do implicitly provide some information about
 how they intend their sites to be accessed.  Using this information,
 it should be possible to block malicious web requests while serving
 legitimate ones.
-
-%\edit{...}
-%It has faced a number of challenges, but it has time and again
-%demonstrated the determination and ability to prevail.  It has adapted
-%to support numerous ways of searching and accessing information,
-%presenting digital media, and supporting electronic commerce.  This is
-%due in no small part to a great many programmers world wide who every
-%day are hard at work devising ways to do the unimaginable using only a
-%relatively simple interface: the web browser.
-%Behind every page is an author, a human.  Not everyone who wishes to
-%publish a website can be expected to be a security expert.  Further
-%more, not everyone who writes a CGI script can be expected to be a
-%security expert.  
-
-%\edit{These mistakes lead to... There have been cases in which attackers rewrote the contents of URLs
-%representing virtual shopping baskets, allowing them to obtain
-%merchandise at a deep discount} \cite{iss42}.  Knowledgeable users can
-%often convince web sites to give them information that cannot be
-%obtained directly from the web interface by deducing and creating
-%appropriate URLs.  The cases in 2005 of business school applicants who
-%were able to access their application records improperly to determine
-%their status are one example \cite{applyyourself}.  As another
-%example, until recently it was possible to obtain desirable seats
-%(such as those in aisles that have extra legroom) on a particular
-%airline even when the web interface did not offer those seats to you
-%(presumably because you did not qualify for them) by specially
-%crafting the URL that requested seats on a flight one has booked.
-%There are many other such cases.
-
-
-%\edit{They may place data in the web tree without exposing the URL to
-%anyone, and with the intention that no one will be able to access the
-%document.  However, through search engine caches and URL guessing, it
-%may be possible for someone to determine the URL, possibly through
-%trial and error, and access data that the owner does not intend to be
-%accessible.}
 
 \section{Harnessing Intent}
 %\edit{We have this great idea about inferring author intent.  We're
@@ -241,9 +194,6 @@ enforceable by the client can be enforced by an intelligent proxy at
 the server side.  In this vein, we have isolated some classes of
 attacks that can be automatically detected and prevented using this
 method.  
-%Below, we discuss some techniques to do so.
-
-%\edit{techniques $\rightarrow$ methodology}
 
 Our proposed methodology is founded upon basic assumptions about how
 users interact with the web.  Our first assumption has to do with how
@@ -336,24 +286,6 @@ However, if we recognize that ```rm -rf *`'' was not one of the values
 of the drop-down menu for that parameter, we can block the submission.
 
 
-
-%\subsection{Case Analysis}
-%\label{caseAnalysis}
-
-%The second case is the static to dynamic case.  In this case, a
-%website may contain static pages that encode URLs that reference
-%dynamic pages.  One example of this is a \edit{come up with some good
-%example here}.  
-
-
-
-%The third case is the dynamic to static case.  In this case, a website
-
-%The fourth case is the dynamic to dynamic case.  In this case, the
-%user is typically presented with 
-
-
-
 By inferring intent, and then enforcing the rules and policies we
 extract from that intent, we can substantially reduce the exposure to
 these types of attacks.  Ultimately, however, our overall goal with
@@ -366,45 +298,12 @@ aggressively prevent certain types of malicious behavior and yet still
 reasonably claim to have no false positives.
 
 
-
-
-%\subsection{Preliminary Analysis}
+\section{Efficacy of Such Techniques}
 
 %\edit{Get down to brass tacks.  Discuss if this is possible,
 %practical.  Present our algorithms, implementations.  Discuss our
 %preliminary analysis and results.  }
 
-% We have implemented a prototype to study the nature of dual
-% specification web security. 
-% Our prototype investigates analyzing and enforcing access-control
-% rules embedded in link structure and in simple forms. The prototype
-% system was evaluated against a five month trace of web activity on a
-% departmental web server.
-
-%\subsubsection{Analyzing and Enforcing Link Structure Rules}
-%Link structure analysis consists of building a reachability graph that
-%represents the link structure encoded in the local web
-%content. Authors create links to local content to allow that content
-%to be easily accessed. This link structure is the content creator's
-%specification of what content should be accessible to
-%users. Additionally, this structure also presents the intended order
-%of access. A given page is determined to be reachable if it is linked
-%to by another reachable page. This can be generated locally through
-%filesystem analysis or remotely via the web server itself. Our
-%prototype takes a set of local starting points, such as
-%http://lasr.cs.ucla.edu, crawls the pages, and adds the URLs to the
-%reachability graph. This process then recurses over all of the locally
-%linked URLs in the starting set. The result of the algorithm is a
-%directed graph indicating all pages that are accessible from the
-%starting points given some legitimate series of transitions.
-
-%A web proxy in front of the actual web server uses the generated graph
-%to determine whether or not an incoming request is in the graph. If
-%the requested URL is in the graph, it is said to be reachable.
-%Requests for unreachable URLs, pages that are not in the reachability
-%graph, are answered with HTTP 403 errors.
-
-\section{Efficacy of Such Techniques}
 
 We built a prototype to assess the efficacy of these methods.
 Our prototype takes a set of local entry points, such
