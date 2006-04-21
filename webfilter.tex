@@ -18,6 +18,7 @@
 %\setlength{\headsep}{0.0in}
 \setlength{\baselineskip}{8pt}
 
+%\setcounter{secnumdepth}{8}
 
 % for controlling breaking in bibliography
 \newcommand{\s}{\discretionary{}{}{}}
@@ -53,7 +54,7 @@ University of California, Los Angeles\\
 The current reliance on explicit security permissions and protections
 on the web is dangerous, as it is widely relied upon, but
 not widely understood. Most content authors know little about
-security, and even less regarding how to properly implement
+security, and even less about how to properly implement
 it. Clearly, we need a new web security paradigm that does not rely on
 content creators being security experts. We argue that web content
 itself encodes implicit authorial assumptions regarding accessibility,
@@ -86,39 +87,39 @@ techniques for harnessing author intent to provide better security.
 %security.  They do contribute information to implicit security.  Touch
 %very briefly on related work.  How can we do better?}
 
-In the decade and a half since its inception, the World Wide Web
-has seen a remarkable amount of growth.  In part, this growth is a
-testament to how simple it is to put something on the web.  Today,
-everyone with access to the Internet can easily take part in building
-the web, from highly skilled
-programmers to children barely old enough to type.  The success of the
-web is due, in no small part, to the fact that a diverse group of
-people contribute to it every day.  Unfortunately, the vast majority
-of these contributors know very little about security.  This is true
-not only of novice web authors, but also of many programmers who write
+In the fifteen years since its inception, the web has seen a
+tremendous amount of growth.  In part, this growth is a testament to
+how simple it is to publish content on the web.  Today, anyone can
+take part in building the web---from highly skilled programmers to
+children barely old enough to type.  The success of the web is due, in
+no small part, to the fact that a diverse group of people contribute
+to it every day.  Unfortunately, the vast majority of these
+contributors know very little about security.  This is true not only
+of novice web authors, but also of many programmers who write
 interactive content for a living.  Every day, millions of people
 modify their websites, and every day they make mistakes.  Sometimes
-these mistakes expose information intended to be private.  Other times
-these mistakes allow attackers to gain unauthorized access to servers.
+these mistakes expose information originally intended to be private.
+Other times these mistakes allow attackers to gain unauthorized access
+to servers.
 
 Mistakes on the part of web authors and CGI programmers can lead to
 very serious exposure of private information or even attacker control of
-the webserver.  These security holes allow such attacks as
+the web server.  These security holes allow attacks that lead to
 manipulation of electronic commerce systems \cite{iss42} and premature
 release of privileged information \cite{applyyourself}.  Attackers and
 other clever users can guess ``hidden'' URLs or manipulate CGI
-parameters causing the server to provide content and perform services
+parameters, causing servers to provide content and perform services
 that site builders had not anticipated.  
 
 
-The current techniques for securing the World Wide Web are
+The current techniques for securing the web are
 fundamentally flawed.  The common problem shared by these
 techniques is their reliance on an explicit security model.  The
 exposure of files in web directories is controlled by the setting of
 permission bits in the filesystem.  The input to CGI scripts must be
 explicitly validated by the programmer writing the scripts.  Although
-these protections can be highly effective, they are often overlooked,
-and even when they are not, they are often used incorrectly.  We
+these protections can be highly effective, they are often overlooked;
+even when they are not, they are often used incorrectly.  We
 believe that explicit protections alone are inadequate.
 
 
@@ -128,8 +129,8 @@ Form modification \cite{iss42}, SQL injection, and cross-site scripting
 have been proposed to deal with them.  Such methods typically involve
 either manually embedding validation codes in the HTML or using
 specialized, domain-specific policy languages.  Some projects
-\cite{bigwig, abstracting, spectre} have investigated the use of
-augmenting web content with custom policy constraints that are
+\cite{bigwig, abstracting, spectre} have investigated augmentation of
+web content with custom policy constraints which are
 compiled into server- and client-side code that validate user input
 against the constraints.  It is not reasonable or practical to expect
 web authors and programmers to learn a formal security rule system or
@@ -138,10 +139,10 @@ believe these approaches are likely to see widespread adoption.  In
 order to be successful, we need to offer a solution that does not
 impact web programmers and authors.  
 
-These types of attacks are often completely preventable.  
+The aforementioned types of attacks are often completely preventable.  
 Clearly, qualified security experts could anticipate these attacks and
 build website that are better protected against them.  However, we cannot
-require that everyone who modifies a website be a security expert.
+expect everyone who modifies a website to be a security expert.
 Rather than relying on each person who makes a change to a website to
 understand and correctly configure security mechanisms, we believe
 that through analysis
@@ -160,24 +161,26 @@ legitimate ones.
 %link graph, forms.  Be non-destructive, good-faith.  No false
 %positives.  Explain our goals.  }
 
-There are two ways that security policies are specified on the web.
-One is the explicit settings of the web server, the permissions of
+There are two ways in which security policies are specified on the web.
+One specification is comprised of the explicit settings of the web
+server, the permissions of
 files in the filesystem, the control logic of CGI scripts, etc.  The
-other specification is more subtle.  When content authors post pages on
+other specification is implicit.  For example, when content authors
+post pages on
 their website, they may assume that these pages are only discoverable
-if they are linked to from other pages on their site.  When CGI script
+if they are linked from other pages on their site.  When CGI script
 programmers write code to handle form input, they may make assumptions
 about values of parameters that are returned when the forms are
 submitted.  These assumptions are dangerous.  There is nothing
-stopping someone from guessing that the solutions to ``{\tt hw.html}''
-are already on the server in a file called ``{\tt soln.html}'' but
+to prevent someone from guessing that the solutions to ``{\tt hw.html}''
+are already on the server in a file called ``{\tt soln.html},'' but
 simply not yet linked.  If the file is present and the file has lax
 permissions, the server will serve it, even though it is not yet
-linked from anywhere on the website.  There is also nothing stopping
+linked from anywhere on the website.  There is also nothing to prevent
 an attacker from sending ``{\tt honolulu'; DROP TABLE flights; -{}-}''
 as the value for a drop-down menu of city names, and thereby
 destroying an airline flight database.  Detecting and enforcing
-these assumptions made by site builder could prevent these kinds of
+assumptions made by site builder could prevent these kinds of
 attacks.  
 
 When users interact with a website in normal ways using a normal web
@@ -185,7 +188,7 @@ browser, that site may be completely protected from certain attacks as
 long as users unknowingly adhere to the assumptions made by the
 site builders.  However, that same site may be vulnerable to attacks
 by means of changing URLs or CGI parameters.  By filtering incoming
-requests and only allowing those requests that could conceivably have
+requests and only allowing those requests that could conceivably
 come from an honest user interacting with the site through a normal
 web browser, we can eliminate a number of potential attacks.
 Effectively, any behavior restrictions that are currently only
@@ -193,8 +196,9 @@ enforceable by the client can be enforced by an intelligent proxy at
 the server side.  In this vein, we have isolated some classes of
 attacks that can be automatically detected and prevented using this
 method.  
+%FIX last sentence
 
-\subsection{Static Content}
+\paragraph{2.1\quad{}Static Content}
 
 Our proposed methodology is founded upon basic assumptions about how
 users interact with the web.  Our first assumption has to do with how
@@ -208,20 +212,20 @@ page on that site.
 
 Sometimes, web authors place files in the web filesystem that they do
 not intend to be accessible.  They have not linked to such files from
-any other document in their web tree, and therefore, they do not
+any other document in their web tree, and therefore they do not
 consider these files accessible over the web.  Although there are
 access control systems in place that authors could use to enforce this
 notion, we have already postulated that many authors cannot be
 expected to understand these or use them properly.  We aim to capture
-the authors intent, and infer that the user does not want such
-unlinked files served.  Using such inferences, if a user places a file
-in the web tree we can filter requests such that the file only be
+the author's intent, and infer that such unlinked files are not
+meant to be served.  Using such inferences, if an author places a file
+in the web tree, we can filter requests such that the file is only 
 served if there is also a link to it from some other reachable point
-in the web tree.  Doing so protects users from inadvertently exposing
+in the web tree.  Doing so protects authors from inadvertently exposing
 information that they believe is otherwise unreachable.
 
 In order to determine which pages authors intend to expose and which
-pages they do not, we can analyze the link structure on the webserver.
+pages they do not, we can analyze the link structure on the web server.
 We simply need to construct a reachability graph that encodes the link
 structure of the local web tree. Authors create links to local content
 to allow that content to be easily accessed.  In effect, the link
@@ -234,10 +238,10 @@ reachable.  This recursive
 definition can be applied locally through filesystem analysis or
 remotely via requests to the web server itself. The result of such an
 algorithm is a directed graph indicating all pages that are accessible
-from a set of valid entry points given some legitimate series of
+from a set of valid entry points, given some legitimate series of
 transitions.
 
-\paragraph{Dynamic CGI Content}
+\paragraph{2.2\quad{}Dynamic CGI Content}
 
 Our second assumption focuses on dynamic content in the form of CGI
 scripts.  Generally, when users interact with CGI scripts, they do so
@@ -251,10 +255,10 @@ references to it within the website.  By restricting invocations of
 that script to ones that appear elsewhere on the site, we can prevent
 attacks like the example above, which rely on crafting a URL to
 contain a malicious parameter.  The site designer clearly never
-intended for users to be able to set this parameter arbitrarily, and
+intended to give users the ability to set this parameter arbitrarily, and
 by determining the set of invocations sanctioned by the site designer,
 we can block all requests that choose values for this parameter that
-do not come from the acceptable range.
+are outside of the acceptable range.
 %FIX add example?  counter?  real world example? or remove reference
 %to example.
 
@@ -267,11 +271,11 @@ dangerous attacks, and this is where we can provide the greatest
 benefit.  An example of such an attack would be sending ``{\tt `rm -rf *`}''
 as the value for a parameter that was to be used as an argument for a
 script on the server.  If the server uses that parameter in a shell
-invocation without proper checking, it will invoke the attackers code.
+invocation without proper validation, it will invoke the attacker's code.
 However, if we recognize that ``{\tt `rm -rf *`}'' was not one of the values
 of the drop-down menu for that parameter, we can block the submission.
 
-\subsection{Hybrid Content}
+\paragraph{2.3\quad{}Hybrid Content}
 
 Some pages are dynamic pages that produce static links for the user to
 follow.  Such a page may provide links to static pages only upon
@@ -292,7 +296,8 @@ appropriate time window.
 
 By inferring intent, and then enforcing the rules and policies we
 extract from that intent, we can substantially reduce the exposure to
-these types of attacks.  Ultimately, however, our overall goal with
+the types of attacks described in this section.  Ultimately, however,
+our overall goal with
 such a system is to be faithful to an honest traversal of the website
 in question.  If we are able to correctly infer how an honest client
 can behave, or for practical purposes, determine if each web request
@@ -317,8 +322,8 @@ crawls the pages, and adds the URLs to the reachability graph. This
 process then recurses over all of the locally linked URLs in the
 starting set.  A web proxy in front of the actual web server uses the
 generated graph to determine whether or not an incoming request is in
-the graph. If the requested URL is in the graph, it is determined to
-be reachable and the request is passed to the webserver to be handled
+the graph. If the requested URL is in the graph, it is deemed
+reachable, and the request is passed to the web server to be handled
 normally.
 Requests for unreachable URLs, i.e., pages that are not in the
 reachability graph, are answered with HTTP 403 errors.
@@ -326,11 +331,10 @@ reachability graph, are answered with HTTP 403 errors.
 The prototype also extracts and enforces access-control rules from
 simple HTML forms. We looked at one specific type of form input, the
 pull-down menu. Pull-down menus present the user with a list of
-several options, one of which can be selected. The options encoded in
-the form imply what input is acceptable to the web server. To
-determine compliance with the form's specification, the prototype
-looks at the incoming GET or POST referring to a form, and builds an
-internal model of the original form's options. If the parameters in the
+several options. The options encoded in the form imply what input is
+acceptable to the web server. The prototype analyzes the incoming {\tt
+GET} or {\tt POST} and builds an
+internal model of the originating form's options. If the parameters in the
 incoming HTTP request are not compatible with that model, the request
 is refused. Otherwise, it is passed to the web server.  This method
 clearly generalizes to other types of input widgets.   
@@ -338,16 +342,16 @@ clearly generalizes to other types of input widgets.
 We analyzed our local web server's link structure, and processed five
 months of local web traces. The site linked approximately 9,600 unique
 local documents, and the traces included requests for over 14,000
-unique local URLs, consisting of base links and parameters. Of the
+unique local URLs consisting of base links and parameters. Of the
 unique local documents, 30 of those were CGI scripts or parameterized
 forms that accounted for the remaining 4,000 requests. Both techniques
 implemented in our prototype
 functioned as expected, blocking requests for content not
-present in the reachability graph, and blocking HTTP requests included
+present in the reachability graph and blocking HTTP requests that included
 form options not identified in the original HTML form.
 
-The requests that were blocked were more interesting. Our prototype
-served to detect anomalies in web server traffic, identifying
+The requests that were blocked were the most interesting. Our prototype
+detected anomalies in web server traffic, identifying
 potential attacks and other suspicious behaviors, as well as content
 that had fallen through the cracks of the website. Each week of the
 trace, we received requests for well over 3,000 unique links that were
@@ -359,16 +363,16 @@ content, while non-referred requests were likely bookmarked links,
 URLs directly entered into a browser, or URLs dynamically generated by
 worms or other malicious software.
 
-Of the referred requests, many were requesting
-existing local content that was not linked into the graph. This is due
-to changes in the web content, or to unlinked content that a user
-places in his or her web directory and then communicates references
+Of the referred requests, many were for 
+existing local content that was not linked into the graph. This was due
+to changes in the web content, or to unlinked content that an author
+placed in his or her web directory and then communicated URLs
 directly to other individuals, relying on the limited channel for
-security; these references are outside the reachability graph. Around
-30--50\% of these unreachable requests in any given week referenced
+security.  These references were outside the reachability graph. Around
+30 to 50\% of these unreachable requests in any given week referenced
 content that was no longer present at the requested location, and
 would have resulted in a HTTP 404. The remaining content was still
-available, but potentially out-of-date or no longer relevant.
+available, but potentially out of date or no longer relevant.
 
 The non-referred requests were primarily misbehaving users or
 automated attacks probing for vulnerabilities. These included remote
@@ -377,17 +381,17 @@ administrative pages, e.g., /phpmyadmin/main.php,
 /admin\_styles.php, etc. as well as probing for
 vulnerabilities, e.g., /MSOffice/cltreq.asp, /\_vti\_bin/owssvr.dll.
 
-The analysis of our prototype is quite promising.  The method we have
-proposed appears to work well in simple cases, and we believe that it
+The analysis of our prototype is quite promising.  Our proposed method
+appears to work well in simple cases, and we believe that it
 is possible to extend these techniques to capture a wide range of
 author and programmer intentions.  Also, our preliminary analysis of log
 data shows that there are certainly situations in which this approach
 can be applied.  In our case, we discovered some content that had been
 orphaned in the web tree, but was still being crawled by search
 engines and accessed on occasion.  Even though this content is not
-intended to be private, our prototype highlighted for us that it is
+intended to be private, our prototype highlighted for us that it was
 not reachable from the root of our website or from any other valid
-entry point.  Clearly there is much to be gained by inferring and
+entry point.  Clearly, there is much to be gained by inferring and
 examining author intent.  
 
 \section{Broader Applications}
@@ -397,10 +401,10 @@ examining author intent.
 %content.  Maybe other domains.  Come up with some other conclusion.}
 
 Our preliminary analysis considered two simple cases, but there are a
-number of other ways we can benefit from this concept.  First, there
-are ways that the basic methods can be adapted to
+number of other ways in which we can benefit from this concept.  First, there
+are ways in which the basic methods can be adapted to
 address different assumptions about how the web is used.
-Additionally, there is promise for these methods to be applied to
+Additionally, there is promise for the applicatoin of these methods to
 Javascript or other types of client-side active code.  
 
 Many websites have specific notions of how their content should be
@@ -408,47 +412,48 @@ accessed.  These sites often have a precise sequence for page access
 that discourages bookmarking and ``deep-linking.''  Presently, they
 must explicitly describe the sequence of pages and explicitly allow
 valid transitions.  Using our inference methods, it should be quite
-simple to require that such sites are accessed in the prescribed
+simple to ensure that these sites are accessed in the prescribed
 order.  The site builder would not be required to do anything.  The
 order of access would be mediated by the filtering proxy.  Rather than
-serving any page that appeared in the reachability graph, it would
-only allow access patterns that followed edges in the graph.  
+serving any page that appears in the reachability graph, the filtering
+proxy would only allow access patterns that followed directed edges in
+the graph.
 
 In designing our prototype, we worked from the assumption that CGI
 forms are usually submitted back to the same page that generated the
-forms.  This is by no means required, and would be relatively simple
+forms.  This is by no means required, and it would be relatively simple
 to extend our prototype to handle {\tt GET}s and {\tt POST}s made to
 other pages
 on the same site.  In order to be practical and scalable, this would
 require careful management of state and session information.  
 The more interesting notion
-that arose from this idea is that not all web forms need necessarily
+that arises from this idea is that not all web forms necessarily need to
 be submitted to the site that originally served the forms.  Although
 it is most likely rare, and probably also widely discouraged by site
 owners, in principle anyone can offer a front end to someone else's
 CGI scripts.  For example, someone could prepare a ``better''
-interface to Amazon or Google, that allows you to easily set
-parameters that are perhaps not so easy to set using existing forms.
+interface to Amazon or Google, that allows a user to set
+parameters that are perhaps not easily set using existing forms.
 Favorability and legality aside, this would present a particular
 challenge for our techniques.  If there were only a small set of
 authorized third parties offering alternative forms, incorporating
 them into such a system would be easy.
 
 Many interactive websites handle private information that requires
-them to use a strong form of secure transport, normally SSL.  Although
-this protects the data in transport, it does not protect the webserver
-from the kinds of attacks we have discussed.  In order to use these
-techniques with SSL, it is simplest to implement the filtering proxy
-as a webserver module.  This would give the proxy access to the
+them to use a strong form of secure transport---normally SSL.  Although
+this protects the data in transport, it does not protect the web server
+from the kinds of attacks with which we are concerned.  In order to use our
+techniques with SSL, it would be simplest to implement the filtering proxy
+as a web server module.  This would give the proxy access to the
 unencrypted stream, thereby allowing it to make inferences and apply
 them.  Even though one might suppose the security standards of web
-programmers for such sites to be higher, they could always benefit
+programmers for such sites to be higher, they can always benefit
 from another defensive layer.  
 
 A significant number of pages use
 Javascript to enhance the illusion of server interactivity on the web.
 In such instances, Javascript may be used to validate parameters
-before submission or dynamically rewrite client side forms as the user
+before submission or dynamically rewrite client-side forms as the user
 enters each field.  If we can determine what validation steps should
 have been completed by Javascript executing on the client side, then
 we can ensure that this has properly and faithfully taken place before
@@ -456,10 +461,10 @@ allowing submissions to reach the server.  Although determining the
 valid execution of Javascript on the client side is impractical in the
 general case, we believe that a combination of simplifying assumptions
 and heuristics can allow us to determine if a client request could
-plausibly be the result of an honest execution of client side code.
+plausibly be the result of an honest execution of client-side code.
 
-Aside from Javascript, there are several other forms of client side code
-that are popular on the Web today, including Flash and Java.  Given
+Aside from Javascript, there are several other forms of client-side code
+that are popular on the web today, including Flash and Java.  Given
 that these are not transparent, it would be far more difficult to
 observe the outgoing content and infer the proper behavior at the
 client.  It may be possible, ideally with no imposition on the
@@ -471,6 +476,7 @@ returned by the client could conceivably be a valid result of the code
 in question.  The possibility and utility of doing so is the subject of
 further research.  
 
+%FIX second sentence
 Beyond the web, there may be other areas that can benefit from this
 concept.  In principle, any client-server application in which the
 client may not have the server's best interests at heart could use
@@ -480,17 +486,18 @@ range of acceptable results from the client code.  Remote access
 systems, such as ssh, could gain protection by being able to recognize
 deviations from acceptable protocol responses before an attack is able
 to succeed.  Ideally, these methods would have minimal impact on how
-programmers write code and also not depend on programmers' security
+programmers write code and also would not depend on their security
 expertise.  
 
 
-The methods we have offered above significantly reduce the exposure to
-certain types of attacks on the web.  They can automatically validate
+The methods that we propose here can significantly reduce the exposure to
+certain types of attacks on the web.  Our methods can automatically validate
 acceptable web behavior while consistently rejecting bad behavior.
-These techniques can be efficiently implemented in a standalone proxy
-or in a tightly-coupled webserver module.  Depending upon the
+These techniques can be efficiently implemented in a stand-alone proxy
+or in a tightly coupled web server module.  Depending upon the
 implementation, such systems could be made virtually transparent to
-web programmers and authors.  They can also be made simple for system
+web programmers and authors.  These systems can also be designed to
+that they are simple for
 administrators to configure and manage.  Extracting and inferring
 intent can be exploited for immediate benefits on the web and offers
 promise for broader areas as well.  
