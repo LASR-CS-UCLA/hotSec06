@@ -1,14 +1,7 @@
-c/o Janice Martin-Wheeler, 3732H Boelter Hall
+Your submission has been stored safely (otherwise you would have been presented with an error page) and the Program Committee have been notified by email. You have also been sent confirmation by email.
 
-Ascribe: A Practical Protocol to Combat IP Spoofing
+Should you need to modify your submission, you may click here and login using:
+Submission id: H40
+You will need to quote the password that you entered earlier.
 
-Matthew Schnaider - UCLA, Jelena Mirkovic - U Deleware, Zhiguo Xu - UCLA, Peter Reiher - UCLA, Lixia Zhang - UCLA
-
-Matthew Schnaider and Zhiguo Xu
-
-Many network attacks use spoofed IP source addresses, making both defense and attack attribution more difficult.  While ingress filtering can prevent most forms of IP spoofing, in practice it is not widely deployed which significantly limits its effectiveness.
- 
-This paper presents Ascribe, a practical protocol for spoofing detection. Ascribe builds tables at Internet routers that validate the correct entry points for each IP source address space.  Packets arriving from an unauthorized peer are identified as spoofed.  Unlike earlier protocols, this protocol works well in partial deployment.  Adopters of the system benefit directly from their own participation with less dependence on the participation of others.  The paper outlines the Ascribe protocol, describes its performance characteristics, and discusses directions for future research that would improve the protocol's performance.
-  
-
-/home/matt/ascribe/usenixSecurity/ascribe.pdf
+Thanks for your submission to HotSec '06. The Program Committee will get back to you.
